@@ -2,7 +2,7 @@
 <html lang="tg">
 <head>
 <meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes">
 <title>THR — Text Homogeneity Recognition</title>
 <script src="https://cdn.jsdelivr.net/npm/mammoth@1.4.2/mammoth.browser.min.js"></script>
 <style>
@@ -42,7 +42,7 @@ body.light .nav-item.active{color:var(--accent);}
 body.light .sidebar-logo .app-name{color:#1a2240;}
 body.light .gamma-display{background:linear-gradient(135deg,#1e3a5f,#2c4a8f);}
 body.light .sf-ver{color:var(--muted);}
-/* Theme toggle button */
+
 .theme-btn{
   background:var(--surface2);border:1px solid var(--border);
   color:var(--text);border-radius:20px;padding:5px 14px;
@@ -241,7 +241,7 @@ tbody tr:hover td{background:var(--hover);}
 .syl-block{max-height:280px;overflow-y:auto;background:var(--surface);border:1px solid var(--border);border-radius:10px;padding:14px;line-height:2;}
 
 /* ===== PAGE HEADER ===== */
-.page-header{margin-bottom:24px;}
+.page-header{margin-bottom:24px; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 10px;}
 .page-header h2{font-size:1.4rem;font-weight:800;color:#fff;margin-bottom:4px;}
 .page-header p{font-size:.8rem;color:var(--muted);}
 
@@ -278,10 +278,106 @@ tbody tr:hover td{background:var(--hover);}
 .radio-item{display:flex;align-items:center;gap:6px;font-size:.78rem;cursor:pointer;}
 .radio-item input{accent-color:var(--accent);}
 
+/* ===== FILTER GROUP ===== */
+.filter-group {
+  background: var(--surface2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 12px 16px;
+  margin-bottom: 20px;
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 12px 20px;
+}
+.filter-label {
+  font-size: .75rem;
+  font-weight: 700;
+  text-transform: uppercase;
+  letter-spacing: .5px;
+  color: var(--muted);
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.filter-select {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 20px;
+  padding: 6px 16px;
+  color: var(--text);
+  font-size: .8rem;
+  font-weight: 600;
+  cursor: pointer;
+  outline: none;
+  min-width: 180px;
+}
+.filter-badge {
+  background: var(--accent);
+  color: white;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-size: .65rem;
+  font-weight: 700;
+}
+
+/* AI Chat */
+.chat-container {
+  max-height: 300px;
+  overflow-y: auto;
+  background: var(--surface2);
+  border-radius: 12px;
+  padding: 16px;
+  margin-top: 16px;
+}
+.chat-message {
+  margin-bottom: 12px;
+  display: flex;
+  flex-direction: column;
+}
+.chat-user {
+  align-self: flex-end;
+  background: var(--accent);
+  color: white;
+  padding: 8px 14px;
+  border-radius: 18px 18px 4px 18px;
+  max-width: 80%;
+  font-size: .85rem;
+}
+.chat-ai {
+  align-self: flex-start;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  padding: 10px 14px;
+  border-radius: 18px 18px 18px 4px;
+  max-width: 85%;
+  font-size: .85rem;
+  color: var(--text);
+  white-space: pre-wrap;
+}
+.chat-input-area {
+  display: flex;
+  gap: 8px;
+  margin-top: 12px;
+}
+.chat-input {
+  flex: 1;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  padding: 10px 16px;
+  color: var(--text);
+  font-size: .85rem;
+}
+
 @media(max-width:720px){
   .sidebar{display:none;}
   .grid2,.grid3{grid-template-columns:1fr;}
   .stats-strip{grid-template-columns:repeat(2,1fr);}
+  .topbar{padding: 0 12px;}
+  .content{padding: 16px 12px;}
+  .filter-group{flex-direction: column; align-items: flex-start;}
+  .filter-select{width: 100%;}
 }
 </style>
 </head>
@@ -343,8 +439,11 @@ tbody tr:hover td{background:var(--hover);}
     <!-- ===== HOME ===== -->
     <div class="page active" id="pg-home">
       <div class="page-header">
-        <h2>Хуш омадед ба THR</h2>
-        <p>Системаи шинохт ва монандии матнҳо бар асоси γ-классификатор</p>
+        <div>
+            <h2>Хуш омадед ба THR</h2>
+            <p>Системаи шинохт ва монандии матнҳо бар асоси γ-классификатор</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCurrentPageToWord()">📄 Экспорт ба Word</button>
       </div>
 
       <div class="stats-strip" id="home-stats">
@@ -361,7 +460,7 @@ tbody tr:hover td{background:var(--hover);}
           <div class="stat-lbl">Классификатор</div>
         </div>
         <div class="stat-item">
-          <div class="stat-val" style="color:var(--yellow)">4</div>
+          <div class="stat-val" style="color:var(--yellow)">7</div>
           <div class="stat-lbl">Саҳифаҳо</div>
         </div>
       </div>
@@ -393,8 +492,11 @@ tbody tr:hover td{background:var(--hover);}
     <!-- ===== ИСЛОҲИ МАТН ===== -->
     <div class="page" id="pg-correct">
       <div class="page-header">
-        <h2>📝 Ислоҳи матн</h2>
-        <p>Матнро аз хатогиҳои техникӣ тоза кунед</p>
+        <div>
+            <h2>📝 Ислоҳи матн</h2>
+            <p>Матнро аз хатогиҳои техникӣ тоза кунед</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCurrentPageToWord()">📄 Экспорт ба Word</button>
       </div>
 
       <div class="grid2">
@@ -450,8 +552,11 @@ tbody tr:hover td{background:var(--hover);}
     <!-- ===== БАЗА ===== -->
     <div class="page" id="pg-db">
       <div class="page-header">
-        <h2>💾 Базаи маълумот</h2>
-        <p>Асарҳоро ба базаи маҳаллӣ илова кунед</p>
+        <div>
+            <h2>💾 Базаи маълумот</h2>
+            <p>Асарҳоро ба базаи маҳаллӣ илова кунед</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCurrentPageToWord()">📄 Экспорт ба Word</button>
       </div>
 
       <div class="grid2">
@@ -501,8 +606,11 @@ tbody tr:hover td{background:var(--hover);}
     <!-- ===== ТАҚСИМИ ХИЧОҲО ===== -->
     <div class="page" id="pg-syl">
       <div class="page-header">
-        <h2>🔤 Тақсими хичоҳо</h2>
-        <p>Матнро ба хичоҳо тақсим кунед ва ҷадвали шуморашонро бинед</p>
+        <div>
+            <h2>🔤 Тақсими хичоҳо</h2>
+            <p>Матнро ба хичоҳо тақсим кунед ва ҷадвали шуморашонро бинед</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCurrentPageToWord()">📄 Экспорт ба Word</button>
       </div>
 
       <div class="card">
@@ -549,13 +657,16 @@ tbody tr:hover td{background:var(--hover);}
     <!-- ===== ТАФТИШИ МОНАНДӢ ===== -->
     <div class="page" id="pg-compare">
       <div class="page-header">
-        <h2>🔍 Тафтиши монандии матн</h2>
-        <p>Ду матнро бо γ-классификатор муқоиса кунед</p>
+        <div>
+            <h2>🔍 Тафтиши монандии матн</h2>
+            <p>Ду матнро бо γ-классификатор муқоиса кунед</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCurrentPageToWord()">📄 Экспорт ба Word</button>
       </div>
 
       <div class="grid2">
         <div class="card">
-          <div class="card-title" style="color:#60a5fa">🔵 Матни асосӣ (А)</div>
+          <div class="card-title" style="color:#60a5fa">📄 Матни асосӣ</div>
           <div class="fg">
             <textarea id="compareMainText" rows="7" placeholder="Матнро ин ҷо ворид кунед..."></textarea>
           </div>
@@ -567,7 +678,7 @@ tbody tr:hover td{background:var(--hover);}
         </div>
 
         <div class="card">
-          <div class="card-title" style="color:#34d399">🟢 Матни номаълум (Б)</div>
+          <div class="card-title" style="color:#34d399">📄 Матни дуюм</div>
           <div class="fg">
             <textarea id="compareOtherText" rows="7" placeholder="Матнро ин ҷо ворид кунед..."></textarea>
           </div>
@@ -596,8 +707,11 @@ tbody tr:hover td{background:var(--hover);}
     <!-- ===== НАТИҶАҲО ===== -->
     <div class="page" id="pg-result">
       <div class="page-header">
-        <h2>📈 Натиҷаҳои таҳлил</h2>
-        <p>Натиҷаҳои тафтиши монандии γ-классификатор</p>
+        <div>
+            <h2>📈 Натиҷаҳои таҳлил</h2>
+            <p>Натиҷаҳои тафтиши монандии γ-классификатор</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCurrentPageToWord()">📄 Экспорт ба Word</button>
       </div>
 
       <div id="result-empty" style="text-align:center;padding:60px 20px;color:var(--muted);">
@@ -608,6 +722,21 @@ tbody tr:hover td{background:var(--hover);}
       </div>
 
       <div id="result-content" style="display:none">
+
+        <!-- FILTER BAR -->
+        <div class="filter-group">
+            <span class="filter-label"><span>🎯</span> Намоиши маълумот:</span>
+            <select id="result-filter-select" class="filter-select" onchange="applyResultFilter()">
+                <option value="letters">1️⃣ Танҳо ҳарфҳо</option>
+                <option value="letters_marks" selected>2️⃣ Ҳарфҳо + Аломатҳо</option>
+                <option value="syllables">3️⃣ Хиҷоҳо</option>
+                <option value="words_poetry">4️⃣ Калимаҳо (Назм)</option>
+                <option value="words_prose">5️⃣ Калимаҳо (Наср)</option>
+                <option value="sent_len_poetry">6️⃣ Дарозии ҷумла (Назм)</option>
+                <option value="sent_len_prose">7️⃣ Дарозии ҷумла (Наср)</option>
+            </select>
+            <span class="filter-badge" id="filter-badge">Ҳарф+Аломат</span>
+        </div>
 
         <!-- Verdict -->
         <div class="verdict-box" id="res-verdict-box">
@@ -625,36 +754,68 @@ tbody tr:hover td{background:var(--hover);}
         <!-- Stats -->
         <div class="stats-strip" id="res-stats"></div>
 
-        <!-- Letter table -->
-        <div class="card">
-          <div class="card-title">Ҷадвали ҳарфҳо ва аломатҳо</div>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr>
-                <th>Ҳарф</th>
-                <th>Шумора А</th><th>Фраксия А</th><th>Ҷамъ А</th>
-                <th>Шумора Б</th><th>Фраксия Б</th><th>Ҷамъ Б</th>
-                <th>Фарқ |Δ|</th>
-              </tr></thead>
-              <tbody id="res-letter-body"></tbody>
-            </table>
-          </div>
-        </div>
+        <!-- Dynamic Content Area (Tables) -->
+        <div id="result-dynamic-area">
+            <!-- Letter table -->
+            <div class="card" id="res-card-letters">
+              <div class="card-title">Ҷадвали ҳарфҳо ва аломатҳо</div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr>
+                    <th>#</th>
+                    <th>Ҳарф/Аломат</th>
+                    <th id="th-file1-name">Шумора (Файли 1)</th>
+                    <th>Фраксия</th>
+                    <th>Ҷамъ</th>
+                    <th>Фарқ |Δ|</th>
+                    <th id="th-file2-name">Шумора (Файли 2)</th>
+                    <th>Фраксия</th>
+                    <th>Ҷамъ</th>
+                  </tr></thead>
+                  <tbody id="res-letter-body"></tbody>
+                </table>
+              </div>
+            </div>
 
-        <!-- Syllable table -->
-        <div class="card">
-          <div class="card-title">Ҷадвали хичоҳо (садонокҳо)</div>
-          <div class="tbl-wrap">
-            <table>
-              <thead><tr>
-                <th>Хичо</th>
-                <th>Шумора А</th><th>Фраксия А</th>
-                <th>Шумора Б</th><th>Фраксия Б</th>
-                <th>Фарқ |Δ|</th>
-              </tr></thead>
-              <tbody id="res-syl-body"></tbody>
-            </table>
-          </div>
+            <!-- Syllable table -->
+            <div class="card" id="res-card-syllables">
+              <div class="card-title">Ҷадвали хичоҳо (садонокҳо)</div>
+              <div class="tbl-wrap">
+                <table>
+                  <thead><tr>
+                    <th>#</th>
+                    <th>Хичо</th>
+                    <th id="th-syl-file1">Шумора (Файли 1)</th>
+                    <th>Фраксия</th>
+                    <th>Фарқ |Δ|</th>
+                    <th id="th-syl-file2">Шумора (Файли 2)</th>
+                    <th>Фраксия</th>
+                  </tr></thead>
+                  <tbody id="res-syl-body"></tbody>
+                </table>
+              </div>
+            </div>
+            
+            <!-- Words Poetry Table -->
+            <div class="card" id="res-card-words-poetry" style="display:none;">
+              <div class="card-title">Таҳлили калимаҳо (Назм)</div>
+              <div id="res-words-poetry-content" class="tbl-wrap"></div>
+            </div>
+            <!-- Words Prose Table -->
+            <div class="card" id="res-card-words-prose" style="display:none;">
+              <div class="card-title">Таҳлили калимаҳо (Наср)</div>
+              <div id="res-words-prose-content" class="tbl-wrap"></div>
+            </div>
+            <!-- Sent Len Poetry Table -->
+            <div class="card" id="res-card-sentlen-poetry" style="display:none;">
+              <div class="card-title">Дарозии ҷумла (Назм)</div>
+              <div id="res-sentlen-poetry-content" class="tbl-wrap"></div>
+            </div>
+            <!-- Sent Len Prose Table -->
+            <div class="card" id="res-card-sentlen-prose" style="display:none;">
+              <div class="card-title">Дарозии ҷумла (Наср)</div>
+              <div id="res-sentlen-prose-content" class="tbl-wrap"></div>
+            </div>
         </div>
 
         <!-- P gamma table -->
@@ -663,9 +824,12 @@ tbody tr:hover td{background:var(--hover);}
           <div class="tbl-wrap">
             <table>
               <thead><tr>
+                <th>#</th>
                 <th>Параметр</th>
-                <th>Матни А</th><th>Матни Б</th>
-                <th>Вазн (w)</th><th>P (γ)</th>
+                <th id="th-p-file1">Матни 1</th>
+                <th id="th-p-file2">Матни 2</th>
+                <th>Вазн (w)</th>
+                <th>P (γ)</th>
               </tr></thead>
               <tbody id="res-p-body"></tbody>
             </table>
@@ -687,8 +851,11 @@ tbody tr:hover td{background:var(--hover);}
     <!-- ===== AI ТАХЛИЛ ===== -->
     <div class="page" id="pg-ai">
       <div class="page-header">
-        <h2>🤖 Тахлили AI — Claude</h2>
-        <p>Матнро ба воситаи Claude API тахлил кунед: муаллиф, услуб, хусусиятҳо</p>
+        <div>
+            <h2>🤖 Тахлили AI — Claude</h2>
+            <p>Матнро бо Claude API тахлил кунед, савол диҳед, фикру андеша бигиред</p>
+        </div>
+        <button class="btn btn-ghost btn-sm" onclick="exportCurrentPageToWord()">📄 Экспорт ба Word</button>
       </div>
 
       <div class="card">
@@ -709,6 +876,7 @@ tbody tr:hover td{background:var(--hover);}
               <option value="author">Танҳо муаллиф ва давра</option>
               <option value="style">Услуб ва жанр</option>
               <option value="compare">Муқоисаи ду матн</option>
+              <option value="opinion">Андешаи муфассал</option>
             </select>
           </div>
         </div>
@@ -716,9 +884,9 @@ tbody tr:hover td{background:var(--hover);}
 
       <div class="grid2">
         <div class="card">
-          <div class="card-title" style="color:#60a5fa">📄 Матни асосӣ</div>
+          <div class="card-title" style="color:#60a5fa">📄 Матни асосӣ (Якум)</div>
           <div class="fg">
-            <textarea id="ai-text1" rows="8" placeholder="Матнро ин ҷо ворид кунед...&#10;Барнома муаллиф, забон, услуб ва хусусиятҳоро муайян мекунад"></textarea>
+            <textarea id="ai-text1" rows="8" placeholder="Матни якумро ин ҷо ворид кунед..."></textarea>
           </div>
           <div class="fg">
             <label class="lbl">📁 Файл (.txt ё .docx)</label>
@@ -726,15 +894,16 @@ tbody tr:hover td{background:var(--hover);}
           </div>
           <div id="ai-file1-tag"></div>
         </div>
-        <div class="card" id="ai-text2-card">
-          <div class="card-title" style="color:#34d399">📄 Матни дуюм (барои муқоиса)</div>
+        <div class="card">
+          <div class="card-title" style="color:#34d399">📄 Матни дуюм</div>
           <div class="fg">
-            <textarea id="ai-text2" rows="8" placeholder="Агар намуди «Муқоисаи ду матн» интихоб шуда бошад..."></textarea>
+            <textarea id="ai-text2" rows="8" placeholder="Матни дуюмро ин ҷо ворид кунед..."></textarea>
           </div>
           <div class="fg">
             <label class="lbl">📁 Файл (.txt ё .docx)</label>
             <input type="file" id="ai-file2" accept=".txt,.docx" onchange="loadAiFile(2)">
           </div>
+          <div id="ai-file2-tag"></div>
         </div>
       </div>
 
@@ -745,6 +914,21 @@ tbody tr:hover td{background:var(--hover);}
           </button>
           <button class="btn btn-ghost btn-sm" onclick="loadAiSample()">📋 Намуна</button>
           <button class="btn btn-ghost btn-sm" onclick="clearAi()">🗑 Тоза</button>
+        </div>
+      </div>
+
+      <!-- AI Chat Section -->
+      <div class="card" id="ai-chat-card">
+        <div class="card-title">💬 Саволу ҷавоб бо AI</div>
+        <p style="font-size:.8rem;color:var(--muted);margin-bottom:12px;">Дар бораи матни якум, дуюм ё ҳар ду савол диҳед (масалан: "Ҷинси муаллифи матни якум чист?" ё "Фарқи байни ду матн дар чист?")</p>
+        <div class="chat-container" id="ai-chat-history">
+            <div class="chat-message">
+                <div class="chat-ai">👋 Салом! Ман метавонам дар бораи матнҳои шумо саволҳо ҷавоб диҳам. Аввал матнҳоро ворид кунед ва "Тахлил кардан"-ро пахш кунед.</div>
+            </div>
+        </div>
+        <div class="chat-input-area">
+            <input type="text" id="ai-question-input" class="chat-input" placeholder="Савол нависед...">
+            <button class="btn btn-primary btn-sm" onclick="askAiQuestion()">➤ Фиристодан</button>
         </div>
       </div>
 
@@ -784,6 +968,9 @@ const EXTRA = ['.', ',', '?', '!', ':', ';', '(', ')', '"', '«', '»', '—'];
 const VOWELS_RX = /[аеёиоуӯэюяАЕЁИОУӮЭЮЯ]/g;
 
 let compareIncludeUpper = false;
+let lastCompareData = null; // Store full data for filtering
+let mainFileName = 'Файли 1';
+let otherFileName = 'Файли 2';
 
 // ========== NAV ==========
 function goPage(id) {
@@ -809,6 +996,55 @@ function goPage(id) {
 
 // Date
 document.getElementById('topbar-date').textContent = new Date().toLocaleDateString('tg-TJ',{day:'2-digit',month:'long',year:'numeric'});
+
+// ========== EXPORT TO WORD ==========
+function exportCurrentPageToWord() {
+    const activePage = document.querySelector('.page.active');
+    if (!activePage) return;
+    
+    let content = '';
+    const pageId = activePage.id;
+    
+    const title = document.querySelector('.page-header h2')?.innerText || 'Ҳисобот';
+    content += `<h1 style="color:#1a2240; text-align:center;">${title}</h1><hr/>`;
+    
+    if (pageId === 'pg-result') {
+        const resultContent = document.getElementById('result-content');
+        if (resultContent.style.display !== 'none') {
+            content += resultContent.cloneNode(true).innerHTML;
+        } else {
+            content += '<p>Натиҷаҳо мавҷуд нестанд.</p>';
+        }
+    } else {
+        const clone = activePage.cloneNode(true);
+        content += clone.innerHTML;
+    }
+    
+    const htmlContent = `
+    <html>
+        <head>
+            <meta charset="UTF-8">
+            <style>
+                body { font-family: 'Times New Roman', serif; background: white; color: black; padding: 20px; }
+                .card { border: 1px solid #ccc; padding: 15px; margin-bottom: 15px; border-radius: 8px; }
+                table { border-collapse: collapse; width: 100%; margin: 10px 0; }
+                th, td { border: 1px solid #555; padding: 6px; text-align: center; }
+                .stats-strip { display: flex; gap: 10px; flex-wrap: wrap; }
+                .stat-item { border: 1px solid #ccc; padding: 10px; }
+                .btn, .topbar, .sidebar, .theme-btn, .nav, .sidebar-footer { display: none; }
+            </style>
+        </head>
+        <body>${content}</body>
+    </html>
+    `;
+    
+    const blob = new Blob([htmlContent], { type: 'application/msword' });
+    const link = document.createElement('a');
+    link.href = URL.createObjectURL(blob);
+    link.download = `THR_Report_${new Date().toISOString().slice(0,10)}.doc`;
+    link.click();
+    toast('📄 Файли Word сохта шуд');
+}
 
 // ========== FILE READER ==========
 function readFile(file, cb) {
@@ -869,17 +1105,13 @@ function addToDatabase() {
 }
 
 // ========== SYLLABLE ENGINE ==========
-// Тақсими ба хичоҳо: CVC / CV / VC
 function splitWordToSyllables(word) {
-  // Маним кардан: ҳар садоноки ядрои хичо аст
-  // Қоида: ҳамсадо + садоноки + ҳамсадоҳо → хичо
   const vowel = /[аеёиоуӯэюяАЕЁИОУӮЭЮЯ]/;
   const chars = word.split('');
   let syllables = [], cur = '';
   for (let i = 0; i < chars.length; i++) {
     cur += chars[i];
     if (vowel.test(chars[i])) {
-      // Агар пас аз садоноки ҳамсадо ояд ва баъд садоноки — ба хичои оянда
       if (i+1 < chars.length && !vowel.test(chars[i+1])) {
         if (i+2 < chars.length && vowel.test(chars[i+2])) {
           syllables.push(cur); cur = '';
@@ -908,7 +1140,6 @@ function runSyllable() {
   const totalSyl = (text.match(VOWELS_RX)||[]).length;
   const totalChar = text.replace(/\s/g,'').length;
 
-  // Syllable count per vowel
   const sylMap = {};
   for (const w of words) {
     const clean = w.replace(/[^а-яА-ЯғҒӣӢқҚӯӮҳҲҷҶ]/gi,'');
@@ -917,7 +1148,6 @@ function runSyllable() {
   }
   const sylTotal = Object.values(sylMap).reduce((a,b)=>a+b,0)||1;
 
-  // Stats
   document.getElementById('syl-stats').innerHTML = `
     <div class="stat-item"><div class="stat-val" style="color:var(--accent)">${total}</div><div class="stat-lbl">Калима</div></div>
     <div class="stat-item"><div class="stat-val" style="color:var(--green)">${totalSyl}</div><div class="stat-lbl">Хичо</div></div>
@@ -925,9 +1155,8 @@ function runSyllable() {
     <div class="stat-item"><div class="stat-val" style="color:var(--accent2)">${totalChar}</div><div class="stat-lbl">Аломат</div></div>
   `;
 
-  // Display text with syllable splits
   let html = '';
-  for (const w of words.slice(0,300)) { // max 300 калима барои нишодиҳ
+  for (const w of words.slice(0,300)) {
     const clean = w.replace(/[^а-яА-ЯғҒӣӢқҚӯӮҳҲҷҶ]/gi,'');
     if (!clean || !VOWELS_RX.test(clean)) {
       html += `<span class="syl-word" style="opacity:.5">${esc(w)}</span>`;
@@ -941,7 +1170,6 @@ function runSyllable() {
   if (words.length > 300) html += `<span class="syl-word" style="opacity:.4">... (+${words.length-300} калима)</span>`;
   document.getElementById('syl-display').innerHTML = html;
 
-  // Table
   const sorted = Object.entries(sylMap).sort((a,b)=>b[1]-a[1]);
   let tbody = '';
   sorted.forEach(([k,v],i) => {
@@ -978,22 +1206,24 @@ function setCompareCase(v) { compareIncludeUpper = v; }
 function uploadMainFile() {
   const f = document.getElementById('mainFileInput').files[0];
   if (!f) return;
+  mainFileName = f.name;
   readFile(f, t => {
     if(t) {
       document.getElementById('compareMainText').value = t;
       document.getElementById('mainFileTag').innerHTML = `<div class="file-tag">📄 ${f.name}</div>`;
-      toast('✅ Файли А бор шуд');
+      toast('✅ Файли якум бор шуд');
     } else toast('❌ Хатогӣ дар хониш','error');
   });
 }
 function uploadOtherFile() {
   const f = document.getElementById('otherFileInput').files[0];
   if (!f) return;
+  otherFileName = f.name;
   readFile(f, t => {
     if(t) {
       document.getElementById('compareOtherText').value = t;
       document.getElementById('otherFileTag').innerHTML = `<div class="file-tag">📄 ${f.name}</div>`;
-      toast('✅ Файли Б бор шуд');
+      toast('✅ Файли дуюм бор шуд');
     } else toast('❌ Хатогӣ дар хониш','error');
   });
 }
@@ -1002,13 +1232,16 @@ function clearCompare() {
   document.getElementById('compareOtherText').value = '';
   document.getElementById('mainFileTag').innerHTML = '';
   document.getElementById('otherFileTag').innerHTML = '';
+  mainFileName = 'Файли 1';
+  otherFileName = 'Файли 2';
 }
 function loadSampleCompare() {
   document.getElementById('compareMainText').value = 'Чу Пурхос пинваст бар тахти оҷ. Ба сар барнидан он дилафарз тоҷ. Чаҳонфармиро ситоши гирифт. Нийим вари дар физони гирифт. Чунин гуфт, к-аз доари дадол. Пурунди боевду ботарсу боқ.';
   document.getElementById('compareOtherText').value = 'Кунун, эй сухангуй бедоранғуз. Яке достане биёрҳои нази. Сухан чун барабар ваван бо хирад. Ревони сарҳанд роғия барад. Касаро, ки андаша ноҳиша бувад.';
+  mainFileName = 'Намунаи 1';
+  otherFileName = 'Намунаи 2';
 }
 
-// Core functions
 function getLetterCounts(text) {
   let counts = new Array(LOW.length + EXTRA.length).fill(0);
   for(let i=0;i<LOW.length;i++){
@@ -1057,6 +1290,14 @@ function runCompare() {
   const t2=document.getElementById('compareOtherText').value.trim();
   if(!t1||!t2){ toast('⚠️ Ҳар ду матнро ворид кунед','warning'); return; }
 
+  // Update file names in table headers
+  document.getElementById('th-file1-name').textContent = `Шумора (${mainFileName})`;
+  document.getElementById('th-file2-name').textContent = `Шумора (${otherFileName})`;
+  document.getElementById('th-syl-file1').textContent = `Шумора (${mainFileName})`;
+  document.getElementById('th-syl-file2').textContent = `Шумора (${otherFileName})`;
+  document.getElementById('th-p-file1').textContent = mainFileName;
+  document.getElementById('th-p-file2').textContent = otherFileName;
+
   const c1=getLetterCounts(t1), c2=getLetterCounts(t2);
   const s1=c1.reduce((a,b)=>a+b,0), s2=c2.reduce((a,b)=>a+b,0);
   const m1=getMetrics(t1), m2=getMetrics(t2);
@@ -1065,46 +1306,10 @@ function runCompare() {
   const sylT1=Object.values(sylMap1).reduce((a,b)=>a+b,0)||1;
   const sylT2=Object.values(sylMap2).reduce((a,b)=>a+b,0)||1;
 
-  // Letter table body
-  let cu1=0,cu2=0,maxD=0, lRows='';
-  for(let i=0;i<c1.length;i++){
-    let f1=s1?c1[i]/s1:0, f2=s2?c2[i]/s2:0;
-    cu1+=f1; cu2+=f2;
-    let d=Math.abs(cu1-cu2); if(d>maxD) maxD=d;
-    let tag=d>0.1?'tag-hi':d>0.05?'tag-md':'tag-lo';
-    lRows+=`<tr>
-      <td class="td-key">${getCharName(i)}</td>
-      <td>${c1[i]}</td><td>${f1.toFixed(5)}</td><td>${cu1.toFixed(5)}</td>
-      <td>${c2[i]}</td><td>${f2.toFixed(5)}</td><td>${cu2.toFixed(5)}</td>
-      <td><span class="${tag}">${d.toFixed(5)}</span></td>
-    </tr>`;
-  }
-  lRows+=`<tr class="tr-total">
-    <td>ҶАМЪ</td>
-    <td colspan="2">${s1}</td><td>1.00000</td>
-    <td colspan="2">${s2}</td><td>1.00000</td>
-    <td>${maxD.toFixed(6)}</td>
-  </tr>`;
-  document.getElementById('res-letter-body').innerHTML = lRows;
-
-  // Syllable table body
-  const allSK=Array.from(new Set([...Object.keys(sylMap1),...Object.keys(sylMap2)])).sort();
-  let sRows='';
-  for(const k of allSK){
-    let a=sylMap1[k]||0,b=sylMap2[k]||0;
-    let fa=a/sylT1, fb=b/sylT2, d=Math.abs(fa-fb);
-    let tag=d>0.05?'tag-hi':d>0.02?'tag-md':'tag-lo';
-    sRows+=`<tr>
-      <td class="td-key">${k}</td>
-      <td>${a}</td><td>${fa.toFixed(5)}</td>
-      <td>${b}</td><td>${fb.toFixed(5)}</td>
-      <td><span class="${tag}">${d.toFixed(5)}</span></td>
-    </tr>`;
-  }
-  sRows+=`<tr class="tr-total"><td>ҶАМЪ</td><td>${sylT1}</td><td>1.00000</td><td>${sylT2}</td><td>1.00000</td><td>—</td></tr>`;
-  document.getElementById('res-syl-body').innerHTML = sRows;
-
-  // P metrics
+  lastCompareData = { c1, c2, s1, s2, m1, m2, syl1, syl2, sylMap1, sylMap2, sylT1, sylT2, t1, t2 };
+  
+  renderResultData('letters_marks');
+  
   const pArr=[
     {n:'Ҳарфҳо (умумӣ)',         v1:m1.letters,        v2:m2.letters,        w:1.0},
     {n:'Калимаҳо',                v1:m1.words,          v2:m2.words,          w:1.0},
@@ -1114,25 +1319,25 @@ function runCompare() {
     {n:'Дарозии миёнаи ҷумла',   v1:m1.avgSentenceLen, v2:m2.avgSentenceLen, w:1.1}
   ];
   let pSum=0, pRows='';
-  for(const p of pArr){
+  pArr.forEach((p, idx) => {
     let pv=computeP(p.v1,p.v2,p.w); pSum+=pv;
     let pbg=pv<0.1?'rgba(16,185,129,.08)':pv<0.3?'rgba(245,158,11,.08)':'rgba(239,68,68,.08)';
     let ptag=pv<0.1?'tag-lo':pv<0.3?'tag-md':'tag-hi';
     pRows+=`<tr>
+      <td>${idx+1}</td>
       <td style="text-align:left;padding-left:12px">${p.n}</td>
       <td>${typeof p.v1==='number'?p.v1.toFixed(2):p.v1}</td>
       <td>${typeof p.v2==='number'?p.v2.toFixed(2):p.v2}</td>
       <td>${p.w.toFixed(1)}</td>
       <td style="background:${pbg}"><span class="${ptag}">${pv.toFixed(5)}</span></td>
     </tr>`;
-  }
+  });
   const avgP=pSum/pArr.length;
   const pct=Math.round((1-avgP)*100);
-  pRows+=`<tr class="tr-total"><td colspan="4" style="text-align:left;padding-left:12px">⭐ МИЁНАИ P (γ)</td><td><strong>${avgP.toFixed(5)}</strong></td></tr>`;
+  pRows+=`<tr class="tr-total"><td colspan="5" style="text-align:left;padding-left:12px">⭐ МИЁНАИ P (γ)</td><td><strong>${avgP.toFixed(5)}</strong></td></tr>`;
   document.getElementById('res-p-body').innerHTML = pRows;
   document.getElementById('res-gamma').textContent = `γ = ${avgP.toFixed(5)}`;
 
-  // Verdict
   let vClass,vIcon,vText,vColor;
   if(avgP<0.15){
     vClass='verdict-same'; vIcon='✅'; vText='МАТНҲО ҲАММУАЛЛИФАНД';
@@ -1151,31 +1356,181 @@ function runCompare() {
   document.getElementById('res-pct').style.color=vColor;
   document.getElementById('res-verdict-text').textContent=vText;
 
-  // Meta
   const auth=document.getElementById('authorName').value;
   const wrk=document.getElementById('workName').value;
-  const lng=document.getElementById('language').value;
-  const gen=document.getElementById('genre').value;
   document.getElementById('res-meta-badges').innerHTML=
-    `<span style="opacity:.7;font-size:.75rem">${auth} · ${wrk} · ${lng} · ${gen}</span>`;
+    `<span style="opacity:.7;font-size:.75rem">${auth} · ${wrk}</span>`;
 
-  // Stats
   document.getElementById('res-stats').innerHTML=`
     <div class="stat-item"><div class="stat-val" style="color:${vColor}">${pct}%</div><div class="stat-lbl">Монандӣ</div></div>
     <div class="stat-item"><div class="stat-val" style="color:var(--accent2)">${avgP.toFixed(4)}</div><div class="stat-lbl">Миёнаи γ</div></div>
-    <div class="stat-item"><div class="stat-val" style="color:var(--accent)">${m1.words}</div><div class="stat-lbl">Калима А</div></div>
-    <div class="stat-item"><div class="stat-val" style="color:var(--accent)">${m2.words}</div><div class="stat-lbl">Калима Б</div></div>
-    <div class="stat-item"><div class="stat-val" style="color:var(--green)">${syl1}</div><div class="stat-lbl">Хичо А</div></div>
-    <div class="stat-item"><div class="stat-val" style="color:var(--green)">${syl2}</div><div class="stat-lbl">Хичо Б</div></div>
+    <div class="stat-item"><div class="stat-val" style="color:var(--accent)">${m1.words}</div><div class="stat-lbl">Калима (${mainFileName.substring(0,10)})</div></div>
+    <div class="stat-item"><div class="stat-val" style="color:var(--accent)">${m2.words}</div><div class="stat-lbl">Калима (${otherFileName.substring(0,10)})</div></div>
+    <div class="stat-item"><div class="stat-val" style="color:var(--green)">${syl1}</div><div class="stat-lbl">Хичо 1</div></div>
+    <div class="stat-item"><div class="stat-val" style="color:var(--green)">${syl2}</div><div class="stat-lbl">Хичо 2</div></div>
   `;
 
-  // Show result badge + go
   document.getElementById('result-empty').style.display='none';
   document.getElementById('result-content').style.display='block';
   document.getElementById('result-badge').style.display='inline';
 
   toast('✅ Натиҷаҳо омода шуд');
   setTimeout(()=>goPage('pg-result'), 400);
+}
+
+function renderResultData(filter) {
+    if (!lastCompareData) return;
+    const d = lastCompareData;
+    
+    ['letters', 'syllables', 'words-poetry', 'words-prose', 'sentlen-poetry', 'sentlen-prose'].forEach(id => {
+        const card = document.getElementById(`res-card-${id}`);
+        if (card) card.style.display = 'none';
+    });
+    
+    let badgeText = '';
+    
+    switch(filter) {
+        case 'letters':
+            renderLettersTable(true);
+            badgeText = 'Танҳо ҳарфҳо';
+            break;
+        case 'letters_marks':
+            renderLettersTable(false);
+            badgeText = 'Ҳарфҳо + Аломатҳо';
+            break;
+        case 'syllables':
+            renderSyllableTable();
+            badgeText = 'Хиҷоҳо';
+            break;
+        case 'words_poetry':
+            renderWordsTable(true);
+            badgeText = 'Калимаҳо (Назм)';
+            break;
+        case 'words_prose':
+            renderWordsTable(false);
+            badgeText = 'Калимаҳо (Наср)';
+            break;
+        case 'sent_len_poetry':
+            renderSentLenTable(true);
+            badgeText = 'Дарозии ҷумла (Назм)';
+            break;
+        case 'sent_len_prose':
+            renderSentLenTable(false);
+            badgeText = 'Дарозии ҷумла (Наср)';
+            break;
+    }
+    document.getElementById('filter-badge').textContent = badgeText;
+}
+
+function renderLettersTable(onlyLetters) {
+    const d = lastCompareData;
+    const card = document.getElementById('res-card-letters');
+    card.style.display = 'block';
+    
+    let cu1=0, cu2=0;
+    let lRows='';
+    const limit = onlyLetters ? LOW.length : d.c1.length;
+    
+    for(let i=0; i<limit; i++){
+        let f1=d.s1?d.c1[i]/d.s1:0, f2=d.s2?d.c2[i]/d.s2:0;
+        cu1+=f1; cu2+=f2;
+        let diff=Math.abs(cu1-cu2);
+        let tag=diff>0.1?'tag-hi':diff>0.05?'tag-md':'tag-lo';
+        lRows+=`<tr>
+          <td>${i+1}</td>
+          <td class="td-key">${getCharName(i)}</td>
+          <td>${d.c1[i]}</td><td>${f1.toFixed(5)}</td><td>${cu1.toFixed(5)}</td>
+          <td><span class="${tag}">${diff.toFixed(5)}</span></td>
+          <td>${d.c2[i]}</td><td>${f2.toFixed(5)}</td><td>${cu2.toFixed(5)}</td>
+        </tr>`;
+    }
+    const total1 = onlyLetters ? d.c1.slice(0, LOW.length).reduce((a,b)=>a+b,0) : d.s1;
+    const total2 = onlyLetters ? d.c2.slice(0, LOW.length).reduce((a,b)=>a+b,0) : d.s2;
+    
+    lRows+=`<tr class="tr-total">
+        <td colspan="2">ҶАМЪ</td>
+        <td colspan="2">${total1}</td><td>1.00000</td>
+        <td>—</td>
+        <td colspan="2">${total2}</td><td>1.00000</td>
+    </tr>`;
+    document.getElementById('res-letter-body').innerHTML = lRows;
+    card.querySelector('.card-title').textContent = onlyLetters ? 'Ҷадвали ҳарфҳо' : 'Ҷадвали ҳарфҳо ва аломатҳо';
+}
+
+function renderSyllableTable() {
+    const d = lastCompareData;
+    const card = document.getElementById('res-card-syllables');
+    card.style.display = 'block';
+    
+    const allSK=Array.from(new Set([...Object.keys(d.sylMap1),...Object.keys(d.sylMap2)])).sort();
+    let sRows='';
+    let idx = 1;
+    for(const k of allSK){
+        let a=d.sylMap1[k]||0,b=d.sylMap2[k]||0;
+        let fa=a/d.sylT1, fb=b/d.sylT2, diff=Math.abs(fa-fb);
+        let tag=diff>0.05?'tag-hi':diff>0.02?'tag-md':'tag-lo';
+        sRows+=`<tr>
+          <td>${idx++}</td>
+          <td class="td-key">${k}</td>
+          <td>${a}</td><td>${fa.toFixed(5)}</td>
+          <td><span class="${tag}">${diff.toFixed(5)}</span></td>
+          <td>${b}</td><td>${fb.toFixed(5)}</td>
+        </tr>`;
+    }
+    sRows+=`<tr class="tr-total"><td colspan="2">ҶАМЪ</td><td>${d.sylT1}</td><td>1.00000</td><td>—</td><td>${d.sylT2}</td><td>1.00000</td></tr>`;
+    document.getElementById('res-syl-body').innerHTML = sRows;
+}
+
+function renderWordsTable(isPoetry) {
+    const d = lastCompareData;
+    const cardId = isPoetry ? 'res-card-words-poetry' : 'res-card-words-prose';
+    document.getElementById(cardId).style.display = 'block';
+    
+    const contentId = isPoetry ? 'res-words-poetry-content' : 'res-words-prose-content';
+    const words1 = d.t1.split(/\s+/).filter(w=>w.length>0);
+    const words2 = d.t2.split(/\s+/).filter(w=>w.length>0);
+    
+    let html = `<table><thead><tr><th>#</th><th>Калима</th><th>${mainFileName}</th><th>${otherFileName}</th><th>Фарқ</th></tr></thead><tbody>`;
+    const map1 = {}, map2 = {};
+    words1.forEach(w => map1[w] = (map1[w]||0)+1);
+    words2.forEach(w => map2[w] = (map2[w]||0)+1);
+    
+    const allWords = Array.from(new Set([...Object.keys(map1), ...Object.keys(map2)])).sort();
+    allWords.slice(0, 50).forEach((w, i) => {
+        const c1 = map1[w]||0, c2 = map2[w]||0;
+        const diff = Math.abs(c1 - c2);
+        html += `<tr><td>${i+1}</td><td class="td-key">${esc(w)}</td><td>${c1}</td><td>${c2}</td><td>${diff}</td></tr>`;
+    });
+    html += `</tbody></table>`;
+    document.getElementById(contentId).innerHTML = html;
+}
+
+function renderSentLenTable(isPoetry) {
+    const d = lastCompareData;
+    const cardId = isPoetry ? 'res-card-sentlen-poetry' : 'res-card-sentlen-prose';
+    document.getElementById(cardId).style.display = 'block';
+    
+    const contentId = isPoetry ? 'res-sentlen-poetry-content' : 'res-sentlen-prose-content';
+    const sent1 = d.t1.split(/[.!?]+/).filter(s=>s.trim().length>0);
+    const sent2 = d.t2.split(/[.!?]+/).filter(s=>s.trim().length>0);
+    
+    const lens1 = sent1.map(s => s.trim().split(/\s+/).length);
+    const lens2 = sent2.map(s => s.trim().split(/\s+/).length);
+    
+    let html = `<table><thead><tr><th>#</th><th>${mainFileName} (калима)</th><th>${otherFileName} (калима)</th><th>Фарқ</th></tr></thead><tbody>`;
+    const maxLen = Math.max(lens1.length, lens2.length);
+    for(let i=0; i<Math.min(maxLen, 30); i++) {
+        const l1 = lens1[i] || 0;
+        const l2 = lens2[i] || 0;
+        html += `<tr><td>${i+1}</td><td>${l1}</td><td>${l2}</td><td>${Math.abs(l1-l2)}</td></tr>`;
+    }
+    html += `</tbody></table>`;
+    document.getElementById(contentId).innerHTML = html;
+}
+
+function applyResultFilter() {
+    const filter = document.getElementById('result-filter-select').value;
+    renderResultData(filter);
 }
 
 function printResult() {
@@ -1193,6 +1548,7 @@ function toast(msg, type='success') {
   clearTimeout(t._t);
   t._t=setTimeout(()=>t.classList.remove('show'),2800);
 }
+
 // ========== THEME ==========
 let isDark = true;
 function toggleTheme() {
@@ -1206,7 +1562,6 @@ function toggleTheme() {
   if (saved === 'light') {
     isDark = false;
     document.body.classList.add('light');
-    // Will update button text after DOM ready
     window.addEventListener('DOMContentLoaded', () => {
       const btn = document.getElementById('theme-btn');
       if (btn) btn.innerHTML = '☀️ Равшан';
@@ -1216,6 +1571,8 @@ function toggleTheme() {
 
 // ========== AI ANALYSIS ==========
 let aiLastData = null;
+let aiText1 = '';
+let aiText2 = '';
 
 function toggleApiKey() {
   const inp = document.getElementById('ai-apikey');
@@ -1228,46 +1585,65 @@ function loadAiFile(n) {
   readFile(f, t => {
     if (t) {
       document.getElementById('ai-text'+n).value = t;
-      if (n===1) document.getElementById('ai-file1-tag').innerHTML = `<div class="file-tag">📄 ${f.name}</div>`;
-      toast('✅ Файл бор шуд');
+      const tagId = `ai-file${n}-tag`;
+      document.getElementById(tagId).innerHTML = `<div class="file-tag">📄 ${f.name}</div>`;
+      if (n===1) aiText1 = t;
+      else aiText2 = t;
+      toast(`✅ Файли ${n} бор шуд`);
     }
   });
 }
 
 function loadAiSample() {
-  document.getElementById('ai-text1').value = 'Чу Пурхос пинваст бар тахти оҷ. Ба сар барнидан он дилафарз тоҷ. Чаҳонфармиро ситоши гирифт. Нийим вари дар физони гирифт. Чунин гуфт, к-аз доари дадол. Ин матн аз асари Абдурраҳмони Ҷомӣ "Лайлӣ ва Маҷнун" аст.';
+  document.getElementById('ai-text1').value = 'Чу Пурхос пинваст бар тахти оҷ. Ба сар барнидан он дилафарз тоҷ. Чаҳонфармиро ситоши гирифт. Нийим вари дар физони гирифт. Чунин гуфт, к-аз доари дадол.';
+  document.getElementById('ai-text2').value = 'Кунун, эй сухангуй бедоранғуз. Яке достане биёрҳои нази. Сухан чун барабар ваван бо хирад.';
+  aiText1 = document.getElementById('ai-text1').value;
+  aiText2 = document.getElementById('ai-text2').value;
 }
 
 function clearAi() {
   document.getElementById('ai-text1').value = '';
   document.getElementById('ai-text2').value = '';
+  document.getElementById('ai-file1-tag').innerHTML = '';
+  document.getElementById('ai-file2-tag').innerHTML = '';
   document.getElementById('ai-result').style.display = 'none';
   aiLastData = null;
+  aiText1 = '';
+  aiText2 = '';
+  document.getElementById('ai-chat-history').innerHTML = '<div class="chat-message"><div class="chat-ai">👋 Салом! Ман метавонам дар бораи матнҳои шумо саволҳо ҷавоб диҳам. Аввал матнҳоро ворид кунед ва "Тахлил кардан"-ро пахш кунед.</div></div>';
 }
 
 async function runAiAnalysis() {
   const apiKey = document.getElementById('ai-apikey').value.trim();
-  const text1  = document.getElementById('ai-text1').value.trim();
-  const mode   = document.getElementById('ai-mode').value;
-  const text2  = document.getElementById('ai-text2').value.trim();
+  const text1 = document.getElementById('ai-text1').value.trim();
+  const mode = document.getElementById('ai-mode').value;
+  const text2 = document.getElementById('ai-text2').value.trim();
 
   if (!apiKey) { toast('⚠️ Калиди API-ро ворид кунед','warning'); return; }
-  if (!text1)  { toast('⚠️ Матнро ворид кунед','warning'); return; }
+  if (!text1) { toast('⚠️ Матни якумро ворид кунед','warning'); return; }
+  
+  aiText1 = text1;
+  aiText2 = text2;
 
   document.getElementById('ai-run-btn').disabled = true;
   document.getElementById('ai-btn-icon').textContent = '⏳';
   document.getElementById('ai-btn-text').textContent = 'Тахлил дар ҷараён...';
 
   const systemPrompts = {
-    full: 'Матни зеринро тахлил кун. Ҷавобро ТАНҲО бо JSON баргардон, ҳеҷ матни дигар набошад:\n{"author":"номи муаллиф","period":"давра","language":"забон","genre":"жанр","style":"услуб","theme":"мавзӯъ","poetry_prose":"Назм ё Наср","keywords":["к1","к2","к3"],"description":"тавсиф 2-3 ҷумла","confidence":"баланд/миёна/паст"}',
-    author: 'Муаллифи матни зеринро муайян кун. ТАНҲО JSON:\n{"author":"ном","period":"давра","confidence":"баланд/миёна/паст","reason":"сабаб кӯтоҳ"}',
-    style: 'Услуб ва жанри матнро тавсиф кун. ТАНҲО JSON:\n{"genre":"жанр","style":"услуб","language":"забон","poetry_prose":"Назм ё Наср","features":["х1","х2","х3"],"description":"тавсиф"}',
-    compare: 'Ду матнро муқоиса кун. ТАНҲО JSON:\n{"same_author":true,"confidence":"баланд/миёна/паст","author_a":"муаллифи А","author_b":"муаллифи Б","similarity_desc":"тавсифи монандӣ","differences":"фарқиятҳо"}'
+    full: 'Матни зеринро тахлил кун. Ҷавобро ТАНҲО бо JSON баргардон:\n{"author":"номи муаллиф","period":"давра","language":"забон","genre":"жанр","style":"услуб","theme":"мавзӯъ","poetry_prose":"Назм ё Наср","keywords":["к1","к2","к3"],"description":"тавсиф","confidence":"баланд/миёна/паст"}',
+    author: 'Муаллифи матнро муайян кун. ТАНҲО JSON:\n{"author":"ном","period":"давра","confidence":"баланд/миёна/паст","reason":"сабаб"}',
+    style: 'Услуб ва жанри матнро тавсиф кун. ТАНҲО JSON:\n{"genre":"жанр","style":"услуб","language":"забон","poetry_prose":"Назм ё Наср","features":["х1","х2"],"description":"тавсиф"}',
+    compare: 'Ду матни зеринро муқоиса кун. ТАНҲО JSON:\n{"same_author":true/false,"confidence":"баланд/миёна/паст","author1":"муаллифи матни 1","author2":"муаллифи матни 2","similarity":"тавсифи монандӣ","differences":"тавсифи фарқият"}',
+    opinion: 'Дар бораи матни зерин фикру андешаи муфассал бинавис. ТАНҲО матни формати озод.'
   };
 
-  const userContent = mode === 'compare'
-    ? `Матни А:\n${text1.substring(0,3000)}\n\nМатни Б:\n${text2.substring(0,3000)}`
-    : text1.substring(0, 4000);
+  let userContent = '';
+  if (mode === 'compare') {
+    userContent = `Матни 1:\n${text1.substring(0, 2000)}\n\nМатни 2:\n${text2 ? text2.substring(0, 2000) : 'Матни дуюм ворид нашудааст'}`;
+  } else {
+    userContent = text1.substring(0, 3000);
+    if (text2) userContent += `\n\nМатни иловагӣ:\n${text2.substring(0, 1000)}`;
+  }
 
   try {
     const resp = await fetch('https://api.anthropic.com/v1/messages', {
@@ -1280,7 +1656,7 @@ async function runAiAnalysis() {
       },
       body: JSON.stringify({
         model: 'claude-sonnet-4-20250514',
-        max_tokens: 1000,
+        max_tokens: 1500,
         system: systemPrompts[mode],
         messages: [{ role:'user', content: userContent }]
       })
@@ -1292,10 +1668,24 @@ async function runAiAnalysis() {
     }
     const data = await resp.json();
     const raw = data.content[0]?.text || '';
-    const clean = raw.replace(/```json|```/g,'').trim();
-    const parsed = JSON.parse(clean);
+    
+    let parsed;
+    if (mode === 'opinion') {
+        parsed = { opinion: raw };
+    } else {
+        const clean = raw.replace(/```json|```/g,'').trim();
+        try {
+            parsed = JSON.parse(clean);
+        } catch {
+            parsed = { raw: clean };
+        }
+    }
+    
     aiLastData = parsed;
     showAiResult(parsed, mode);
+    
+    document.getElementById('ai-chat-history').innerHTML = '<div class="chat-message"><div class="chat-ai">✅ Таҳлил омода аст. Шумо метавонед дар бораи матни якум, дуюм ё ҳар ду савол диҳед.</div></div>';
+    
     toast('✅ Тахлили AI анҷом ёфт');
 
   } catch(err) {
@@ -1307,26 +1697,85 @@ async function runAiAnalysis() {
   }
 }
 
+async function askAiQuestion() {
+    const apiKey = document.getElementById('ai-apikey').value.trim();
+    const question = document.getElementById('ai-question-input').value.trim();
+    
+    if (!apiKey) { toast('⚠️ Калиди API-ро ворид кунед','warning'); return; }
+    if (!question) { toast('⚠️ Савол нависед','warning'); return; }
+    if (!aiText1 && !aiText2) { toast('⚠️ Аввал матн ворид кунед','warning'); return; }
+    
+    const chatDiv = document.getElementById('ai-chat-history');
+    chatDiv.innerHTML += `<div class="chat-message"><div class="chat-user">${esc(question)}</div></div>`;
+    chatDiv.innerHTML += `<div class="chat-message"><div class="chat-ai">⏳ Фикр мекунам...</div></div>`;
+    chatDiv.scrollTop = chatDiv.scrollHeight;
+    
+    document.getElementById('ai-question-input').value = '';
+    
+    try {
+        const context = aiLastData ? JSON.stringify(aiLastData) : 'Таҳлили пешакӣ мавҷуд нест.';
+        let fullContext = `Матни 1: ${aiText1.substring(0, 1500)}`;
+        if (aiText2) fullContext += `\n\nМатни 2: ${aiText2.substring(0, 1500)}`;
+        
+        const resp = await fetch('https://api.anthropic.com/v1/messages', {
+            method: 'POST',
+            headers: {
+                'Content-Type': 'application/json',
+                'x-api-key': apiKey,
+                'anthropic-version': '2023-06-01',
+                'anthropic-dangerous-direct-browser-access': 'true'
+            },
+            body: JSON.stringify({
+                model: 'claude-sonnet-4-20250514',
+                max_tokens: 800,
+                system: `Шумо ёвари таҳлили матн ҳастед. Контекст: ${context}\n\nМатнҳои воридшуда:\n${fullContext}\n\nБа саволҳо дақиқ ва муфассал ҷавоб диҳед.`,
+                messages: [{ role:'user', content: question }]
+            })
+        });
+        
+        const data = await resp.json();
+        const answer = data.content[0]?.text || 'Ҷавоб пайдо нашуд.';
+        
+        const messages = chatDiv.querySelectorAll('.chat-message');
+        const lastMsg = messages[messages.length-1];
+        lastMsg.innerHTML = `<div class="chat-ai">${esc(answer)}</div>`;
+        chatDiv.scrollTop = chatDiv.scrollHeight;
+        
+    } catch(err) {
+        const messages = chatDiv.querySelectorAll('.chat-message');
+        const lastMsg = messages[messages.length-1];
+        lastMsg.innerHTML = `<div class="chat-ai">❌ Хатогӣ: ${esc(err.message)}</div>`;
+    }
+}
+
 function showAiResult(d, mode) {
   let cards = '';
-  if (d.author)         cards += aiCard(d.author, '👤 Муаллиф', 'var(--accent)');
-  if (d.period)         cards += aiCard(d.period, '📅 Давра', 'var(--accent2)');
-  if (d.language)       cards += aiCard(d.language, '🌐 Забон', 'var(--green)');
-  if (d.genre)          cards += aiCard(d.genre, '🎭 Жанр', 'var(--yellow)');
-  if (d.poetry_prose)   cards += aiCard(d.poetry_prose, '📜 Намуд', 'var(--muted)');
-  if (d.confidence)     cards += aiCard(d.confidence, '🎯 Дақиқӣ', d.confidence==='баланд'?'var(--green)':d.confidence==='миёна'?'var(--yellow)':'var(--red)');
-  if (d.same_author!==undefined) cards += aiCard(d.same_author?'ҲА':'НЕ','👥 Яку Муаллиф',d.same_author?'var(--green)':'var(--red)');
+  if (d.author) cards += aiCard(d.author, '👤 Муаллиф', 'var(--accent)');
+  if (d.author1) cards += aiCard(d.author1, '👤 Муаллифи 1', 'var(--accent)');
+  if (d.author2) cards += aiCard(d.author2, '👤 Муаллифи 2', 'var(--accent2)');
+  if (d.period) cards += aiCard(d.period, '📅 Давра', 'var(--accent2)');
+  if (d.language) cards += aiCard(d.language, '🌐 Забон', 'var(--green)');
+  if (d.genre) cards += aiCard(d.genre, '🎭 Жанр', 'var(--yellow)');
+  if (d.poetry_prose) cards += aiCard(d.poetry_prose, '📜 Намуд', 'var(--muted)');
+  if (d.confidence) cards += aiCard(d.confidence, '🎯 Дақиқӣ', d.confidence==='баланд'?'var(--green)':d.confidence==='миёна'?'var(--yellow)':'var(--red)');
+  if (d.same_author !== undefined) cards += aiCard(d.same_author?'ҲА':'НЕ', '👥 Як муаллиф', d.same_author?'var(--green)':'var(--red)');
   document.getElementById('ai-cards').innerHTML = cards;
 
   let lines = [];
-  if (d.style)           lines.push('✍️ Услуб: ' + d.style);
-  if (d.theme)           lines.push('📌 Мавзӯъ: ' + d.theme);
-  if (d.keywords?.length) lines.push('🔑 Калимаҳо: ' + d.keywords.join(', '));
-  if (d.features?.length) lines.push('🔍 Хусусиятҳо: ' + d.features.join(', '));
-  if (d.description)     lines.push('\n📝 Тавсиф:\n' + d.description);
-  if (d.reason)          lines.push('💡 Сабаб: ' + d.reason);
-  if (d.similarity_desc) lines.push('🔗 Монандӣ: ' + d.similarity_desc);
-  if (d.differences)     lines.push('⚡ Фарқ: ' + d.differences);
+  if (d.opinion) {
+      lines.push('📝 Андешаи муфассал:\n' + d.opinion);
+  } else if (d.raw) {
+      lines.push('📝 Натиҷа:\n' + d.raw);
+  } else {
+      if (d.style) lines.push('✍️ Услуб: ' + d.style);
+      if (d.theme) lines.push('📌 Мавзӯъ: ' + d.theme);
+      if (d.keywords?.length) lines.push('🔑 Калимаҳо: ' + d.keywords.join(', '));
+      if (d.features?.length) lines.push('🔍 Хусусиятҳо: ' + d.features.join(', '));
+      if (d.description) lines.push('\n📝 Тавсиф:\n' + d.description);
+      if (d.reason) lines.push('💡 Сабаб: ' + d.reason);
+      if (d.similarity) lines.push('🔗 Монандӣ: ' + d.similarity);
+      if (d.differences) lines.push('⚡ Фарқият: ' + d.differences);
+  }
   document.getElementById('ai-full-text').textContent = lines.join('\n');
 
   if (d.author && d.author !== 'Номаълум') {
@@ -1345,10 +1794,11 @@ function aiCard(val, lbl, color) {
 }
 
 function autoFillDb(d) {
-  if (d.author)       document.getElementById('authorName').value = d.author;
-  if (d.language)     document.getElementById('language').value   = d.language;
-  if (d.genre)        document.getElementById('genre').value      = d.genre;
-  if (d.style)        document.getElementById('style').value      = d.style;
+  if (d.author) document.getElementById('authorName').value = d.author;
+  else if (d.author1) document.getElementById('authorName').value = d.author1;
+  if (d.language) document.getElementById('language').value = d.language;
+  if (d.genre) document.getElementById('genre').value = d.genre;
+  if (d.style) document.getElementById('style').value = d.style;
   if (d.poetry_prose) {
     const sel = document.getElementById('poetryProse');
     for(const o of sel.options) {
@@ -1366,4 +1816,11 @@ function applyAiToDb() {
   toast('✅ Маълумот ба база пур шуд');
   setTimeout(() => goPage('pg-db'), 500);
 }
+
+// Init
+window.onload = function() {
+    document.getElementById('result-filter-select').value = 'letters_marks';
+};
 </script>
+</body>
+</html>
